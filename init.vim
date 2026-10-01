@@ -1378,7 +1378,7 @@ hi HighlightedyankRegion ctermbg=191
 " asyncrun.vim
 let g:asyncrun_open=8
 " vim-floaterm
-tmap ,q jk:quit<cr>
+tmap ,q <C-\><C-n>:quit<cr>
 tmap <F3> jk:FloatermNext<cr>
 " text-object
 call textobj#user#plugin('calling', { 'calling': { 'pattern': '\<\w*[\./@]\w*\>', 'select': ['v'], },})
