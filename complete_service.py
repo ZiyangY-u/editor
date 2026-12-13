@@ -553,6 +553,8 @@ def query_cn_wrap(sql_pinyin, sql_init, word):
         return sql_pinyin.format(word)
 
 def query_cn_dict(word):
+    import subprocess
+    en_word = word # save param for English searching
     rst_list = []
     con_cn_dict = sqlite3.connect(CN_DICT_DB_PATH)
     if '.' in word:
@@ -600,6 +602,19 @@ def query_cn_dict(word):
         if r.startswith(DELIMITATOR): # remove start delimitator
             r = r[1:]
         rst_list.append(CompletionItem(item[0] + r, '󰎔'))
+    # insert two English words to candidates
+    cmd = (
+        f"rg '^{en_word}.?$' -I /usr/share/dict/en "
+        "| awk '{ print length \"\\t\" $0 }' "
+        "| sort -n "
+        "| cut -f2- "
+        "| head -n 2"
+    )
+    result = subprocess.run(cmd, shell=True, stdout=subprocess.PIPE)
+    rst = result.stdout.decode('utf8').split('\n')
+    for dict_word in filter(lambda x : x != '', rst):
+        rst_list.insert(1, CompletionItem(dict_word, '󰺄 dict[Eng]', len(dict_word)))
+
     return rst_list
 
 def insert_new_cn_word(word, cursor):
