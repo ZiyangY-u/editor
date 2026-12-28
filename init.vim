@@ -809,8 +809,13 @@ fu! OpenByTarget(q, t)
     retu rgCmds
 endf
 fu MEdit(path)
-    let cmd = bufnr(a:path) > 0 ? ('b'.bufnr(a:path)) : ('edit '.a:path)
-    exe cmd
+    let ext = fnamemodify(a:path, ':e')
+    if ext ==# 'mp3' || ext ==# 'm4a' || ext ==# 'mp4'
+        silent execute '!"/mnt/c/Program Files/DAUM/PotPlayer/PotPlayer64.exe" "$(wslpath -w ' . shellescape(a:path) . ')" >/dev/null 2>&1 &'
+    else
+        let cmd = bufnr(a:path) > 0 ? ('b'.bufnr(a:path)) : ('edit '.a:path)
+        exe cmd
+    endif
 endf
 com! -nargs=1 MEdit :cal MEdit(<f-args>)
 let g:cat_cmd = (executable('batcat') ? 'batcat --color=always --style=numbers,changes' : 'cat')
