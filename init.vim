@@ -809,9 +809,11 @@ fu! OpenByTarget(q, t)
     retu rgCmds
 endf
 fu MEdit(path)
-    let ext = fnamemodify(a:path, ':e')
+    let ext = tolower(fnamemodify(a:path, ':e'))
     if ext ==# 'mp3' || ext ==# 'm4a' || ext ==# 'mp4'
         silent execute '!"/mnt/c/Program Files/DAUM/PotPlayer/PotPlayer64.exe" "$(wslpath -w ' . shellescape(a:path) . ')" >/dev/null 2>&1 &'
+    elseif ext ==# 'pdf'
+        sil execute '!SumatraPDF.exe "$(wslpath -w ' . shellescape(a:path) . ')" >/dev/null 2>&1 &'
     else
         let cmd = bufnr(a:path) > 0 ? ('b'.bufnr(a:path)) : ('edit '.a:path)
         exe cmd
